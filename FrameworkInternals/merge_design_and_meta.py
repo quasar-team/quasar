@@ -121,8 +121,8 @@ def process_args():
     logging.info(f"{__file__} merging user design [{args.user_file}] meta design [{args.meta_file}] output to [{args.merged_file}]")
     return args
 
-# logging.getLogger().setLevel(logging.INFO)
-# logging.info(f"Running {__file__}")
-# args = process_args()
-
-# merge_user_and_meta_design(args.user_file, args.meta_file, args.merged_file)
+if __name__ == '__main__':
+    logging.getLogger().setLevel(logging.INFO)
+    logging.info(f"Running {__file__}")
+    args = process_args()
+    merge_user_and_meta_design(args.user_file, args.meta_file, args.merged_file)
