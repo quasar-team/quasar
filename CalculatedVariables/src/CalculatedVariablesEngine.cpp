@@ -63,6 +63,7 @@ ParserVariable& Engine::registerVariableForCalculatedVariables(AddressSpace::Cha
         variable,
         escapeSpecialCharactersInParserVariableName(variable->nodeId().toString().toUtf8())); // might be different from the variable name! (OPCUA-2456)
     variable->addChangeListener(ChangeListener(s_parserVariables.back())); // using back() because we just added it a line above
+    s_parserVariablesByName.emplace(s_parserVariables.back().name(), &s_parserVariables.back()); // first one wins, as the former linear search
     return s_parserVariables.back();
 }
 
@@ -80,11 +81,9 @@ double* CalculatedVariables::Engine::parserVariableRequestHandler(const char* na
     LOG(Log::TRC, logComponentId) <<
             "muparser asks for this variable: " << name <<
             " while instantiating: " << requestor->nodeId().toString().toUtf8();
-    decltype(s_parserVariables)::iterator it = std::find_if(
-            std::begin(s_parserVariables),
-            std::end(s_parserVariables),
-            [name](const ParserVariable& variable){return variable.name()==name;});
-    if (it == std::end(s_parserVariables))
+    const auto found = s_parserVariablesByName.find(name);
+    ParserVariable* it = found == s_parserVariablesByName.end() ? nullptr : found->second;
+    if (it == nullptr)
     {
         LOG(Log::ERR, logComponentId) << "Variable " << name << " can't be found. Formula error most likely? (While instantiating '" << requestor->nodeId().toString().toUtf8() << "')";
         throw std::runtime_error("Couldnt find formula variable. The exact error has been logged.");
@@ -93,9 +92,9 @@ double* CalculatedVariables::Engine::parserVariableRequestHandler(const char* na
     {
 
         if (requestUserData->type == ParserVariableRequestUserData::Type::Value)
-            requestor->addDependentVariableForValue(&(*it));
+            requestor->addDependentVariableForValue(it);
         else if (requestUserData->type == ParserVariableRequestUserData::Type::Status)
-            requestor->addDependentVariableForStatus(&(*it));
+            requestor->addDependentVariableForStatus(it);
         else
             throw_runtime_error_with_origin("Enum value not handled. Report to quasar-developers.");
         it->addNotifiedVariable(requestor);
@@ -346,6 +345,9 @@ void Engine::optimize()
                 if (cv)
                     cv->setNotifiedVariable(nullptr);
                 LOG(Log::TRC, logComponentId) << "Optimizing out: " << it->name();
+                const auto indexed = s_parserVariablesByName.find(it->name());
+                if (indexed != s_parserVariablesByName.end() && indexed->second == &(*it))
+                    s_parserVariablesByName.erase(indexed);
                 it = s_parserVariables.erase(it);
                 numOptimized++;
                 continue;
@@ -429,6 +431,7 @@ double Engine::getValueOfConstant (const std::string& id)
 
 Log::LogComponentHandle logComponentId = Log::INVALID_HANDLE;
 std::list <ParserVariable> Engine::s_parserVariables;
+std::unordered_map<std::string, ParserVariable*> Engine::s_parserVariablesByName;
 std::map <std::string, double> Engine::s_parserConstants;
 size_t Engine::s_numSynchronizers = 0;
 size_t Engine::s_numCalculatedVariables = 0;
