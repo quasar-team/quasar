@@ -378,9 +378,11 @@ Configuration file schema regarding Calculated Variables
 |                 |                 |                 | evaluates to    |
 |                 |                 |                 | non-zero        |
 |                 |                 |                 | otherwise       |
-|                 |                 |                 | OpcUa_Bad. If   |
-|                 |                 |                 | status formula  |
-|                 |                 |                 | is not used     |
+|                 |                 |                 | OpcUa_Bad with  |
+|                 |                 |                 | a null value.   |
+|                 |                 |                 | If status       |
+|                 |                 |                 | formula is not  |
+|                 |                 |                 | used            |
 |                 |                 |                 | then by default |
 |                 |                 |                 | the variable is |
 |                 |                 |                 | OpcUa_Good when |

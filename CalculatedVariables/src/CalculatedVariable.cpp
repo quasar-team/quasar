@@ -119,12 +119,15 @@ void CalculatedVariable::calculate()
         finalStatus = (status != 0) ? OpcUa_Good : OpcUa_Bad; // conversion of double to OPC-UA status code
     }
 
-    double updatedValue = m_valueParser.Eval();
     UaVariant variant;
-    if (m_isBoolean)
-        variant.setBool(updatedValue != 0);
-    else
-        variant.setDouble(updatedValue);
+    if (finalStatus.isGood())
+    {
+        double updatedValue = m_valueParser.Eval();
+        if (m_isBoolean)
+            variant.setBool(updatedValue != 0);
+        else
+            variant.setDouble(updatedValue);
+    }
     UaDataValue dataValue (variant, finalStatus.statusCode(), UaDateTime::now(), UaDateTime::now());
     LOG(Log::TRC, logComponentId) << finalStatus.toString().toUtf8();
     this->setValue(/*session*/nullptr, dataValue, OpcUa_False);
