@@ -170,6 +170,11 @@ add_custom_command(
     DEPENDS ${DESIGN_FILE}  ${PROJECT_SOURCE_DIR}/Design/Design.xsd
     )
 add_custom_target(validateDesign DEPENDS  ${PROJECT_BINARY_DIR}/Design/validated.tmp )
+# Everything generated from the merged design must wait for the merge (designWithMeta, in Meta/):
+# the file-level DEPENDS on ${DESIGN_FILE} does not order targets across directories.
+foreach(design_consumer validateDesign Configuration.hxx_GENERATED AddressSpaceGeneratedHeaders DeviceBase DeviceGeneratedHeaders)
+  add_dependencies(${design_consumer} designWithMeta)
+endforeach()
 
 link_directories(
 	${OPCUA_TOOLKIT_PATH}/lib

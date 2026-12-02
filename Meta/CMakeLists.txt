@@ -64,7 +64,10 @@ add_custom_target(designWithMeta ALL DEPENDS ${PROJECT_BINARY_DIR}/Design/Design
 add_custom_command(
 	OUTPUT ${DESIGN_FILE}
 	COMMENT "merge user and meta designs one complete design file" 
-	DEPENDS ${CMAKE_CURRENT_LIST_DIR}/../FrameworkInternals/merge_design_and_meta.py
+	DEPENDS
+		${CMAKE_CURRENT_LIST_DIR}/../FrameworkInternals/merge_design_and_meta.py
+		${PROJECT_SOURCE_DIR}/Design/Design.xml
+		${PROJECT_SOURCE_DIR}/Meta/design/meta-design.xml
 	WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
 	COMMAND ${PYTHON_COMMAND} ${PROJECT_SOURCE_DIR}/FrameworkInternals/merge_design_and_meta.py --user_file ${PROJECT_SOURCE_DIR}/Design/Design.xml --meta_file ${PROJECT_SOURCE_DIR}/Meta/design/meta-design.xml --merged_file ${DESIGN_FILE}
 	VERBATIM
