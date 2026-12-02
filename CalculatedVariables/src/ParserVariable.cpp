@@ -49,7 +49,7 @@ ParserVariable::ParserVariable(AddressSpace::ChangeNotifyingVariable* notifyingV
 		LOG(Log::TRC, logComponentId) << "Created ParserVariable id: " << name << " for a constant";
 }
 
-std::string ParserVariable::name() const
+const std::string& ParserVariable::name() const
 {
     return m_name;
 }

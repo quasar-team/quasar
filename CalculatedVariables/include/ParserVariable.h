@@ -60,7 +60,7 @@ public:
     void setValue(double v, State state);
 
     //! Will match our address space counterpart address
-    std::string name() const;
+    const std::string& name() const;
 
     void addNotifiedVariable( CalculatedVariable* notifiedVariable );
     std::list<CalculatedVariable*> notifiedVariables() { return m_notifiedVariables; }

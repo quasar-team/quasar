@@ -23,6 +23,7 @@
 #define CALCULATEDVARIABLES_INCLUDE_CALCULATEDVARIABLESENGINE_H_
 
 #include <list>
+#include <unordered_map>
 
 #include <uanodeid.h>
 
@@ -80,6 +81,8 @@ public:
 
 private:
     static std::list <ParserVariable> s_parserVariables;
+    //! index of s_parserVariables by name (the list keeps the element addresses stable), for the formula variable lookups
+    static std::unordered_map<std::string, ParserVariable*> s_parserVariablesByName;
     static std::map <std::string, double> s_parserConstants;
     static size_t s_numSynchronizers;
     static size_t s_numCalculatedVariables;
