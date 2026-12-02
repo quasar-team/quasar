@@ -16,6 +16,27 @@ ChangeLog
 
             <tr>
                 <!-- Version -->
+                <td valign="top">2.2.3<font size="-1"><br>(unreleased)</font><br></td>
+                <!-- Changes introduced -->
+                <td valign="top"><br>A calculated variable whose status formula evaluates to false now publishes a null value with status Bad. It used to publish the computed value with Bad, which OPC UA does not allow (OPC 10000-4, 7.11). UA SDK 1.8.4 and later refuse such a write, so the update was lost and clients kept reading the last Good value. Reported by Luis Miguens Fernandez.</td>
+                <!-- Possible backward incompatibilities -->
+                <td valign="top"><br>On open62541, and on UA SDK before 1.8.4, a client reading such a variable now gets a null value in place of the computed one. The status is Bad, as before.</td>
+                <!-- JIRA Release notes -->
+                <td valign="top">
+                    Bug
+                    <ul>
+                        <li>[<a href='https://its.cern.ch/jira/browse/OPCUA-3492'>OPCUA-3492</a>] - UA-SDK rejects non-null values with Bad status</li>
+                    </ul>
+                </td>
+                <td valign="top">quasar 2.2.3 notes:<br>
+                    <ol>
+                        <li>(filled at release)</li>
+                    </ol>
+                </td>
+            </tr>
+
+            <tr>
+                <!-- Version -->
                 <td valign="top">2.2.2<font size="-1"><br>(28-Oct-2026)</font><br></td>
                 <!-- Changes introduced -->
                 <td valign="top"><br>The Windows Ctrl-C shutdown path compiles again. With <code>USE_CTRLC_ON_WINDOWS</code> defined, the handler in <code>Server/src/shutdown.cpp</code> still set <code>g_ShutDown</code>, a flag that became <code>g_RunningFlag</code> in January 2019, and no build had compiled that branch since because nothing in the tree or in CI defines the macro. The handler now clears the running flag, and the <code>default_design</code> open62541 cell of the Windows CI builds with the macro so the path stays compiled. Reported by Tiago Lourinho.</td>
